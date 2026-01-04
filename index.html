@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PureProfit | Financial Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { background-color: #0b0f1a; color: #e2e8f0; font-family: 'Inter', sans-serif; }
+        .glass-card { background: #161b2c; border: 1px solid #2d3748; border-radius: 16px; padding: 24px; }
+        input { background: #1f2937; border: 1px solid #374151; color: white; padding: 10px; border-radius: 8px; width: 100%; transition: all 0.3s; }
+        input:focus { border-color: #3b82f6; outline: none; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2); }
+        .label-text { font-size: 0.875rem; color: #94a3b8; margin-bottom: 6px; display: block; }
+    </style>
+</head>
+<body class="p-6 md:p-12">
+    <div class="max-w-5xl mx-auto">
+        <header class="mb-10">
+            <h1 class="text-4xl font-extrabold text-white tracking-tight">Pure<span class="text-blue-500">Profit</span> Intelligence</h1>
+            <p class="text-slate-400 mt-2 text-lg">Advanced B2B Profitability Forecasting & ROI Analytics.</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-1 space-y-6">
+                <div class="glass-card">
+                    <h2 class="text-xl font-semibold mb-6 text-blue-400">Operational Data</h2>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="label-text">Operating Budget ($)</label>
+                            <input type="number" id="budget" value="2000" oninput="calculate()">
+                        </div>
+                        <div>
+                            <label class="label-text">Acquisition Cost (CAC) ($)</label>
+                            <input type="number" id="cpc" value="0.80" step="0.01" oninput="calculate()">
+                        </div>
+                        <div>
+                            <label class="label-text">Conversion Rate %</label>
+                            <input type="number" id="cvr" value="2.5" step="0.1" oninput="calculate()">
+                        </div>
+                        <div>
+                            <label class="label-text">Avg. Client Value (LTV) ($)</label>
+                            <input type="number" id="price" value="120" oninput="calculate()">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="glass-card text-center border-b-4 border-green-500">
+                        <p class="label-text">Gross Revenue</p>
+                        <p id="totalRevenue" class="text-2xl font-bold text-white">$0</p>
+                    </div>
+                    <div class="glass-card text-center border-b-4 border-blue-500">
+                        <p class="label-text">Net Profit</p>
+                        <p id="netProfit" class="text-2xl font-bold text-white">$0</p>
+                    </div>
+                    <div class="glass-card text-center border-b-4 border-purple-500">
+                        <p class="label-text">ROI Factor</p>
+                        <p id="roas" class="text-2xl font-bold text-white">0x</p>
+                    </div>
+                </div>
+
+                <div class="glass-card h-80">
+                    <canvas id="profitChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <footer class="mt-12 text-center text-slate-500 text-sm border-t border-slate-800 pt-6">
+            Enterprise Solution • <span class="text-blue-500">Optimizing Digital Assets</span>
+        </footer>
+    </div>
+
+    <script>
+        let myChart;
+
+        function calculate() {
+            const budget = parseFloat(document.getElementById('budget').value) || 0;
+            const cpc = parseFloat(document.getElementById('cpc').value) || 0;
+            const cvr = parseFloat(document.getElementById('cvr').value) / 100 || 0;
+            const price = parseFloat(document.getElementById('price').value) || 0;
+
+            const clicks = budget / cpc;
+            const sales = clicks * cvr;
+            const revenue = sales * price;
+            const profit = revenue - budget;
+            const roas = revenue / budget || 0;
+
+            document.getElementById('totalRevenue').innerText = `$${revenue.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+            document.getElementById('netProfit').innerText = `$${profit.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+            document.getElementById('roas').innerText = `${roas.toFixed(2)}x`;
+
+            updateChart(revenue, budget, profit);
+        }
+
+        function updateChart(rev, bud, prof) {
+            const ctx = document.getElementById('profitChart').getContext('2d');
+            if (myChart) myChart.destroy();
+            
+            myChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Gross Revenue', 'Operating Spend', 'Net Profit'],
+                    datasets: [{
+                        data: [rev, bud, prof],
+                        backgroundColor: ['#10b981', '#ef4444', '#3b82f6'],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } },
+                        x: { ticks: { color: '#94a3b8' } }
+                    }
+                }
+            });
+        }
+        calculate();
+    </script>
+</body>
+</html>
